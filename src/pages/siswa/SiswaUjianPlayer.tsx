@@ -37,6 +37,9 @@ export default function SiswaUjianPlayer() {
   const [examResult, setExamResult] = useState<any | null>(null);
 
   const startMutation = trpc.siswa.startUjian.useMutation();
+  // Objek mutasi berganti tiap render, sedangkan fungsi mutate tidak. Efek di bawah harus memakai mutate,
+  // kalau tidak ujian dimulai ulang terus dan layar berhenti di "Memuat".
+  const startExam = startMutation.mutate;
   const submitMutation = trpc.siswa.submitJawabanUjian.useMutation({
     onSuccess: (res) => {
       setExamResult(res);
@@ -85,7 +88,7 @@ export default function SiswaUjianPlayer() {
   // Inisialisasi Ujian jika belum review
   useEffect(() => {
     if (!isNaN(ujianId) && !isReviewParam) {
-      startMutation.mutate(
+      startExam(
         { ujianId },
         {
           onSuccess: (data) => {
@@ -110,7 +113,7 @@ export default function SiswaUjianPlayer() {
         },
       );
     }
-  }, [ujianId, isReviewParam, startMutation, navigate]);
+  }, [ujianId, isReviewParam, startExam, navigate]);
 
   // Simpan jawaban lokal saat berubah (bisa toggle hapus pilihan jika opsi yang sama diklik lagi)
   const handleSelectOption = (opt: "A" | "B" | "C" | "D") => {
